@@ -1,0 +1,955 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Space Shooter - Galactic War</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+width:100%;height:100%;overflow:hidden;
+background:#020513;touch-action:none;
+font-family:Arial,sans-serif;
+}
+svg{width:100vw;height:100dvh;display:block;touch-action:none}
+</style>
+</head>
+<body>
+
+<svg id="game" viewBox="0 0 400 600" preserveAspectRatio="none">
+<defs>
+
+<linearGradient id="blueMetal" x2="0" y2="1">
+<stop stop-color="#ffffff"/>
+<stop offset=".2" stop-color="#65edff"/>
+<stop offset=".55" stop-color="#087dc8"/>
+<stop offset="1" stop-color="#061634"/>
+</linearGradient>
+
+<linearGradient id="redMetal" x2="0" y2="1">
+<stop stop-color="#ffe0e0"/>
+<stop offset=".3" stop-color="#ff415c"/>
+<stop offset="1" stop-color="#650d2d"/>
+</linearGradient>
+
+<linearGradient id="purpleMetal" x2="0" y2="1">
+<stop stop-color="#f3d8ff"/>
+<stop offset=".4" stop-color="#a64aff"/>
+<stop offset="1" stop-color="#35105f"/>
+</linearGradient>
+
+<linearGradient id="goldMetal" x2="0" y2="1">
+<stop stop-color="#fff0b0"/>
+<stop offset=".4" stop-color="#ff9d32"/>
+<stop offset="1" stop-color="#71300d"/>
+</linearGradient>
+
+<linearGradient id="laser" x2="0" y2="1">
+<stop stop-color="#ffffff"/>
+<stop offset=".35" stop-color="#fff500"/>
+<stop offset="1" stop-color="#ff6b00"/>
+</linearGradient>
+
+<linearGradient id="enemyLaser" x2="0" y2="1">
+<stop stop-color="#ffffff"/>
+<stop offset=".4" stop-color="#ff334f"/>
+<stop offset="1" stop-color="#a00035"/>
+</linearGradient>
+
+<radialGradient id="planet">
+<stop stop-color="#f5d9ff"/>
+<stop offset=".45" stop-color="#9b56d9"/>
+<stop offset="1" stop-color="#211044"/>
+</radialGradient>
+
+<radialGradient id="bluePlanet">
+<stop stop-color="#b7f7ff"/>
+<stop offset=".5" stop-color="#2474c5"/>
+<stop offset="1" stop-color="#071b50"/>
+</radialGradient>
+
+<radialGradient id="nebula">
+<stop stop-color="#7136c7" stop-opacity=".65"/>
+<stop offset=".5" stop-color="#174a9e" stop-opacity=".3"/>
+<stop offset="1" stop-color="#030414" stop-opacity="0"/>
+</radialGradient>
+
+<filter id="glow">
+<feGaussianBlur stdDeviation="3" result="b"/>
+<feMerge>
+<feMergeNode in="b"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+
+<filter id="bigGlow">
+<feGaussianBlur stdDeviation="7" result="b"/>
+<feMerge>
+<feMergeNode in="b"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+
+</defs>
+
+<!-- SPACE BACKGROUND -->
+
+<rect width="400" height="600" fill="#020513"/>
+
+<ellipse cx="65" cy="230" rx="220" ry="210" fill="url(#nebula)"/>
+<ellipse cx="350" cy="410" rx="210" ry="230" fill="url(#nebula)"/>
+
+<circle cx="330" cy="125" r="48" fill="url(#planet)"/>
+<ellipse cx="330" cy="125" rx="76" ry="15"
+fill="none" stroke="#c69aff" stroke-width="3" opacity=".75"/>
+
+<circle cx="45" cy="455" r="30" fill="url(#bluePlanet)"/>
+
+<g id="stars"></g>
+<g id="farStars"></g>
+<g id="asteroids"></g>
+<g id="bullets"></g>
+<g id="enemyBullets"></g>
+<g id="enemies"></g>
+<g id="effects"></g>
+
+<!-- PLAYER SHIP -->
+
+<g id="player">
+
+<!-- ENGINE FLAMES -->
+<path d="M-12 18 L-9 48 L0 30 L9 48 L12 18"
+fill="#ff6b16" filter="url(#bigGlow)"/>
+<path d="M-5 17 L0 38 L5 17" fill="#fff5a1"/>
+
+<!-- WINGS -->
+<path d="M-13 -8 L-57 22 L-27 17 L-7 28 Z"
+fill="#075b9e" stroke="#78edff" stroke-width="2"/>
+<path d="M13 -8 L57 22 L27 17 L7 28 Z"
+fill="#075b9e" stroke="#78edff" stroke-width="2"/>
+
+<!-- WING LIGHTS -->
+<path d="M-43 16 L-28 10" stroke="#b5ffff" stroke-width="3"/>
+<path d="M43 16 L28 10" stroke="#b5ffff" stroke-width="3"/>
+
+<!-- MAIN BODY -->
+<path d="M0 -65 L15 -32 L24 12 L10 28 L0 38 L-10 28 L-24 12 L-15 -32 Z"
+fill="url(#blueMetal)" stroke="#c8ffff" stroke-width="2"/>
+
+<!-- ARMOR PANELS -->
+<path d="M0 -58 L-10 -17 L0 -25 L10 -17 Z" fill="#e5ffff"/>
+<path d="M-14 -12 L-22 12 L-7 18 L0 -8 Z" fill="#0878bd"/>
+<path d="M14 -12 L22 12 L7 18 L0 -8 Z" fill="#0878bd"/>
+
+<!-- COCKPIT -->
+<path d="M0 -37 Q15 -23 9 -2 Q0 8 -9 -2 Q-15 -23 0 -37"
+fill="#06264e" stroke="#a7faff" stroke-width="2"/>
+<path d="M0 -31 Q8 -20 4 -7" fill="none"
+stroke="#67dcff" stroke-width="3"/>
+
+<!-- GUNS -->
+<rect x="-20" y="-8" width="5" height="18" rx="2" fill="#d8ffff"/>
+<rect x="15" y="-8" width="5" height="18" rx="2" fill="#d8ffff"/>
+
+</g>
+
+<!-- HUD -->
+
+<g id="hud" display="none">
+<text x="15" y="25" fill="#70eaff" font-size="11">SCORE</text>
+<text id="score" x="15" y="48" fill="white" font-size="21" font-weight="bold">0</text>
+
+<text x="300" y="25" fill="#70eaff" font-size="11">LIVES</text>
+<text id="lives" x="300" y="48" fill="white" font-size="20">3</text>
+
+<text x="200" y="25" fill="#70eaff" font-size="11" text-anchor="middle">GALACTIC WAR</text>
+</g>
+
+<!-- INTRO -->
+
+<g id="intro">
+<rect width="400" height="600" fill="#020513" opacity=".94"/>
+<text x="200" y="265" text-anchor="middle"
+fill="#53eaff" font-size="29" font-weight="bold">SPACE SHOOTER</text>
+<text x="200" y="305" text-anchor="middle"
+fill="white" font-size="14" letter-spacing="3">GALACTIC WAR</text>
+<text x="200" y="350" text-anchor="middle"
+fill="#a8c9ff" font-size="11">PREPARE FOR BATTLE</text>
+</g>
+
+<!-- MENU -->
+
+<g id="menu" display="none">
+<rect width="400" height="600" fill="#020513" opacity=".65"/>
+
+<text x="200" y="185" text-anchor="middle"
+fill="#55eaff" font-size="30" font-weight="bold">SPACE SHOOTER</text>
+
+<text x="200" y="220" text-anchor="middle"
+fill="#ffffff" font-size="13" letter-spacing="3">GALACTIC WAR</text>
+
+<g transform="translate(200 295) scale(.7)">
+<use href="#player"/>
+</g>
+
+<rect x="55" y="385" width="290" height="78" rx="17"
+fill="#092b50" stroke="#35eaff" stroke-width="3"/>
+
+<text x="200" y="418" text-anchor="middle"
+fill="white" font-size="23" font-weight="bold">START GAME</text>
+
+<text x="200" y="445" text-anchor="middle"
+fill="#35eaff" font-size="13">TAP TO PLAY</text>
+
+<text id="bestScore" x="200" y="500"
+text-anchor="middle" fill="#b6d9ff" font-size="14">BEST SCORE: 0</text>
+
+<text x="200" y="535" text-anchor="middle"
+fill="#91a9d0" font-size="11">DRAG YOUR FINGER TO FLY</text>
+</g>
+
+<!-- GAME OVER -->
+
+<g id="gameOver" display="none">
+<rect width="400" height="600" fill="#000000" opacity=".9"/>
+
+<text x="200" y="240" text-anchor="middle"
+fill="#ff526c" font-size="29" font-weight="bold">MISSION FAILED</text>
+
+<text id="finalScore" x="200" y="295"
+text-anchor="middle" fill="white" font-size="22">SCORE: 0</text>
+
+<rect x="55" y="350" width="290" height="75"
+rx="15" fill="#092b50" stroke="#35eaff" stroke-width="3"/>
+
+<text x="200" y="395" text-anchor="middle"
+fill="#35eaff" font-size="20" font-weight="bold">TAP TO RESTART</text>
+</g>
+
+</svg>
+
+<script>
+"use strict";
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+const svg = $("game");
+const player = $("player");
+const stars = $("stars");
+const farStars = $("farStars");
+const bullets = $("bullets");
+const enemyBullets = $("enemyBullets");
+const enemies = $("enemies");
+const asteroids = $("asteroids");
+const effects = $("effects");
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+// GAME STATE
+
+let state = "intro";
+let score = 0;
+let lives = 3;
+let best = 0;
+
+let px = 200;
+let py = 490;
+
+let lastTime = 0;
+let introTimer = 0;
+let fireTimer = 0;
+let spawnTimer = 0;
+let asteroidTimer = 0;
+let enemyFireTimer = 0;
+
+let starList = [];
+let farStarList = [];
+let enemyList = [];
+let bulletList = [];
+let enemyBulletList = [];
+let asteroidList = [];
+let effectList = [];
+
+let audio = null;
+let musicTimer = null;
+
+try {
+  best = Number(localStorage.getItem("spaceBest")) || 0;
+} catch(e) {}
+
+$("bestScore").textContent = "BEST SCORE: " + best;
+
+
+// STARS
+
+for (let i = 0; i < 90; i++) {
+  const y = Math.random() * 600;
+  const e = el("circle", {
+    cx: Math.random() * 400,
+    cy: y,
+    r: Math.random() * 1.4 + .4,
+    fill: "#ffffff",
+    opacity: .8
+  }, stars);
+
+  starList.push({
+    e, y,
+    speed: .6 + Math.random() * 1.7
+  });
+}
+
+for (let i = 0; i < 45; i++) {
+  const y = Math.random() * 600;
+  const e = el("circle", {
+    cx: Math.random() * 400,
+    cy: y,
+    r: 1.8,
+    fill: "#5caaff",
+    opacity: .5
+  }, farStars);
+
+  farStarList.push({
+    e, y,
+    speed: .2 + Math.random() * .5
+  });
+}
+
+
+// SOUND SYSTEM
+
+function initSound() {
+  if (audio) {
+    if (audio.state === "suspended") audio.resume();
+    return;
+  }
+
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+  } catch(e) {
+    audio = null;
+  }
+}
+
+function playSound(freq, duration, type, volume) {
+  if (!audio) return;
+
+  try {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, audio.currentTime);
+
+    gain.gain.setValueAtTime(volume || .03, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      .001, audio.currentTime + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(audio.destination);
+
+    osc.start();
+    osc.stop(audio.currentTime + duration);
+  } catch(e) {}
+}
+
+function playNoise(duration = .3, volume = .1) {
+  if (!audio) return;
+
+  try {
+    const length = Math.floor(audio.sampleRate * duration);
+    const buffer = audio.createBuffer(1, length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+
+    const source = audio.createBufferSource();
+    const gain = audio.createGain();
+
+    source.buffer = buffer;
+    gain.gain.setValueAtTime(volume, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      .001, audio.currentTime + duration
+    );
+
+    source.connect(gain);
+    gain.connect(audio.destination);
+    source.start();
+  } catch(e) {}
+}
+
+function startMusic() {
+  if (!audio || musicTimer) return;
+
+  const notes = [110, 146.8, 164.8, 130.8, 98, 146.8];
+  let i = 0;
+
+  musicTimer = setInterval(() => {
+    if (state === "playing") {
+      playSound(notes[i % notes.length], .65, "sine", .012);
+      i++;
+    }
+  }, 750);
+}
+
+function stopMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+
+// PLAYER MOVEMENT - FOUR DIRECTIONS
+
+function movePlayer(x, y) {
+  px = Math.max(35, Math.min(365, x));
+  py = Math.max(90, Math.min(565, y));
+
+  player.setAttribute(
+    "transform",
+    `translate(${px} ${py}) scale(.68)`
+  );
+}
+
+function pointerMove(e) {
+  const rect = svg.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) / rect.width * 400;
+  const y = (e.clientY - rect.top) / rect.height * 600;
+
+  movePlayer(x, y);
+}
+
+svg.addEventListener("pointerdown", e => {
+  if (state === "menu" || state === "gameover") {
+    initSound();
+    startGame();
+    startMusic();
+    return;
+  }
+
+  if (state === "playing") {
+    pointerMove(e);
+    try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+  }
+});
+
+svg.addEventListener("pointermove", e => {
+  if (state === "playing") pointerMove(e);
+});
+
+
+// PLAYER LASERS
+
+function shoot() {
+  if (state !== "playing") return;
+
+  for (const offset of [-12, 12]) {
+    const x = px + offset;
+
+    const e = el("rect", {
+      x: x - 2,
+      y: py - 52,
+      width: 5,
+      height: 22,
+      rx: 3,
+      fill: "url(#laser)",
+      filter: "url(#glow)"
+    }, bullets);
+
+    bulletList.push({e, x, y: py - 52});
+  }
+
+  playSound(180, .09, "sawtooth", .035);
+  playNoise(.055, .025);
+}
+
+
+// DIFFERENT ENEMY AIRCRAFT
+
+function spawnEnemy() {
+  const x = 30 + Math.random() * 340;
+  const type = Math.floor(Math.random() * 3);
+
+  const e = el("g", {}, enemies);
+
+  if (type === 0) {
+    // RED FIGHTER
+    el("path", {
+      d: "M0,-25 L18,-5 L35,20 L10,12 L0,25 L-10,12 L-35,20 L-18,-5 Z",
+      fill: "url(#redMetal)",
+      stroke: "#ffb0bb",
+      "stroke-width": 2
+    }, e);
+
+    el("path", {
+      d: "M0,-19 L-7,10 L0,5 L7,10 Z",
+      fill: "#ffe3e3"
+    }, e);
+
+  } else if (type === 1) {
+    // PURPLE INTERCEPTOR
+    el("path", {
+      d: "M0,-30 L12,-5 L48,15 L15,12 L0,25 L-15,12 L-48,15 L-12,-5 Z",
+      fill: "url(#purpleMetal)",
+      stroke: "#e1b5ff",
+      "stroke-width": 2
+    }, e);
+
+    el("path", {
+      d: "M0,-22 L-8,12 L0,7 L8,12 Z",
+      fill: "#ffffff"
+    }, e);
+
+  } else {
+    // HEAVY BOMBER
+    el("path", {
+      d: "M0,-25 L30,-5 L48,15 L20,18 L0,28 L-20,18 L-48,15 L-30,-5 Z",
+      fill: "url(#goldMetal)",
+      stroke: "#ffe2a1",
+      "stroke-width": 3
+    }, e);
+
+    el("rect", {
+      x: -12, y: -5, width: 24, height: 25,
+      rx: 5, fill: "#ff9d32"
+    }, e);
+  }
+
+  el("ellipse", {
+    cx: 0, cy: 5, rx: 7, ry: 9,
+    fill: "#ff4a45",
+    filter: "url(#glow)"
+  }, e);
+
+  enemyList.push({
+    e, x, y: -40,
+    type,
+    hp: type === 2 ? 3 : type === 1 ? 2 : 1,
+    speed: type === 2 ? 1.15 : type === 1 ? 2.5 : 1.8,
+    phase: Math.random() * 6
+  });
+}
+
+
+// ENEMY WEAPONS
+
+function enemyShoot(en) {
+  const e = el("rect", {
+    x: en.x - 3,
+    y: en.y + 18,
+    width: 6,
+    height: 17,
+    rx: 3,
+    fill: "url(#enemyLaser)",
+    filter: "url(#glow)"
+  }, enemyBullets);
+
+  enemyBulletList.push({
+    e, x: en.x, y: en.y + 18,
+    speed: 4
+  });
+
+  playSound(95, .08, "square", .012);
+}
+
+
+// ASTEROIDS
+
+function spawnAsteroid() {
+  const x = 20 + Math.random() * 360;
+
+  const e = el("polygon", {
+    points: "0,-14 10,-9 14,4 4,14 -10,10 -14,-4",
+    fill: "#655477",
+    stroke: "#b7a1d0",
+    "stroke-width": 2
+  }, asteroids);
+
+  asteroidList.push({
+    e, x, y: -20,
+    speed: 1 + Math.random() * 1.5,
+    rotation: 0
+  });
+}
+
+
+// EXPLOSIONS
+
+function explode(x, y, big = false) {
+  const size = big ? 12 : 5;
+
+  const e = el("circle", {
+    cx: x, cy: y, r: size,
+    fill: "#ff9b24",
+    filter: "url(#bigGlow)"
+  }, effects);
+
+  effectList.push({e, r: size, x, y, vx: 0, vy: 0});
+
+  for (let i = 0; i < (big ? 12 : 7); i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 4;
+
+    const p = el("circle", {
+      cx: x, cy: y,
+      r: 2 + Math.random() * 2,
+      fill: Math.random() > .5 ? "#fff0a0" : "#ff651e"
+    }, effects);
+
+    effectList.push({
+      e: p, r: 2,
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed
+    });
+  }
+
+  playNoise(big ? .65 : .35, big ? .22 : .13);
+  playSound(big ? 45 : 75, big ? .7 : .4, "sawtooth", .06);
+}
+
+
+// GAME RESET
+
+function startGame() {
+  enemyList.forEach(o => o.e.remove());
+  bulletList.forEach(o => o.e.remove());
+  enemyBulletList.forEach(o => o.e.remove());
+  asteroidList.forEach(o => o.e.remove());
+  effectList.forEach(o => o.e.remove());
+
+  enemyList = [];
+  bulletList = [];
+  enemyBulletList = [];
+  asteroidList = [];
+  effectList = [];
+
+  score = 0;
+  lives = 3;
+
+  $("score").textContent = score;
+  $("lives").textContent = lives;
+
+  $("hud").setAttribute("display", "inline");
+  $("menu").setAttribute("display", "none");
+  $("intro").setAttribute("display", "none");
+  $("gameOver").setAttribute("display", "none");
+
+  movePlayer(200, 490);
+
+  fireTimer = 0;
+  spawnTimer = 0;
+  asteroidTimer = 0;
+  enemyFireTimer = 0;
+
+  state = "playing";
+
+  playSound(400, .2, "triangle", .04);
+}
+
+
+// GAME OVER
+
+function endGame() {
+  if (state !== "playing") return;
+
+  state = "gameover";
+
+  $("hud").setAttribute("display", "none");
+
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem("spaceBest", best); } catch(e) {}
+  }
+
+  $("bestScore").textContent = "BEST SCORE: " + best;
+  $("finalScore").textContent = "SCORE: " + score;
+  $("gameOver").setAttribute("display", "inline");
+
+  stopMusic();
+  explode(px, py, true);
+}
+
+
+// UPDATE EFFECTS
+
+function updateEffects(dt) {
+  for (let i = effectList.length - 1; i >= 0; i--) {
+    const ex = effectList[i];
+
+    ex.x += ex.vx * dt;
+    ex.y += ex.vy * dt;
+    ex.r += 1.8 * dt;
+
+    ex.e.setAttribute("cx", ex.x);
+    ex.e.setAttribute("cy", ex.y);
+    ex.e.setAttribute("r", ex.r);
+    ex.e.setAttribute("opacity", Math.max(0, 1 - ex.r / 35));
+
+    if (ex.r > 35) {
+      ex.e.remove();
+      effectList.splice(i, 1);
+    }
+  }
+}
+
+
+// UPDATE ASTEROIDS
+
+function updateAsteroids(dt) {
+  for (let i = asteroidList.length - 1; i >= 0; i--) {
+    const a = asteroidList[i];
+
+    a.y += a.speed * dt;
+    a.rotation += dt;
+
+    a.e.setAttribute(
+      "transform",
+      `translate(${a.x},${a.y}) rotate(${a.rotation * 2})`
+    );
+
+    if (a.y > 630) {
+      a.e.remove();
+      asteroidList.splice(i, 1);
+      continue;
+    }
+
+    if (
+      Math.abs(px - a.x) < 24 &&
+      Math.abs(py - a.y) < 30
+    ) {
+      a.e.remove();
+      asteroidList.splice(i, 1);
+
+      explode(a.x, a.y);
+      lives--;
+      $("lives").textContent = lives;
+
+      if (lives <= 0) endGame();
+    }
+  }
+}
+
+
+// MAIN GAME LOOP
+
+function gameLoop(time) {
+  const dt = lastTime === 0
+    ? 1
+    : Math.min((time - lastTime) / 16.67, 2);
+
+  lastTime = time;
+
+  // MOVING STARS
+  for (const s of starList) {
+    s.y += s.speed * dt;
+    if (s.y > 600) s.y = 0;
+    s.e.setAttribute("cy", s.y);
+  }
+
+  for (const s of farStarList) {
+    s.y += s.speed * dt;
+    if (s.y > 600) s.y = 0;
+    s.e.setAttribute("cy", s.y);
+  }
+
+  // INTRO TIMER
+  if (state === "intro") {
+    introTimer += dt;
+
+    $("intro").setAttribute(
+      "opacity",
+      Math.max(0, 1 - introTimer / 180)
+    );
+
+    if (introTimer >= 180) {
+      $("intro").setAttribute("display", "none");
+      $("menu").setAttribute("display", "inline");
+      state = "menu";
+    }
+  }
+
+  if (state === "playing") {
+    fireTimer += dt;
+    spawnTimer += dt;
+    asteroidTimer += dt;
+    enemyFireTimer += dt;
+
+    // AUTOMATIC PLAYER GUNS
+    if (fireTimer >= 18) {
+      shoot();
+      fireTimer = 0;
+    }
+
+    // ENEMY SPAWNING
+    if (spawnTimer >= 55) {
+      spawnEnemy();
+      spawnTimer = 0;
+    }
+
+    // ASTEROID SPAWNING
+    if (asteroidTimer >= 260) {
+      spawnAsteroid();
+      asteroidTimer = 0;
+    }
+
+    // ENEMY FIRING
+    if (enemyFireTimer >= 100 && enemyList.length) {
+      const target = enemyList[
+        Math.floor(Math.random() * enemyList.length)
+      ];
+      enemyShoot(target);
+      enemyFireTimer = 0;
+    }
+
+    // PLAYER BULLETS
+    for (let i = bulletList.length - 1; i >= 0; i--) {
+      const b = bulletList[i];
+      b.y -= 10 * dt;
+      b.e.setAttribute("y", b.y);
+
+      if (b.y < -30) {
+        b.e.remove();
+        bulletList.splice(i, 1);
+      }
+    }
+
+    // ENEMY BULLETS
+    for (let i = enemyBulletList.length - 1; i >= 0; i--) {
+      const b = enemyBulletList[i];
+
+      b.y += b.speed * dt;
+      b.e.setAttribute("y", b.y);
+
+      if (
+        Math.abs(px - b.x) < 18 &&
+        Math.abs(py - b.y) < 25
+      ) {
+        b.e.remove();
+        enemyBulletList.splice(i, 1);
+
+        explode(px, py);
+        lives--;
+        $("lives").textContent = lives;
+
+        if (lives <= 0) {
+          endGame();
+          break;
+        }
+
+        continue;
+      }
+
+      if (b.y > 630) {
+        b.e.remove();
+        enemyBulletList.splice(i, 1);
+      }
+    }
+
+    // ENEMY MOVEMENT AND COLLISIONS
+    for (let i = enemyList.length - 1; i >= 0; i--) {
+      const en = enemyList[i];
+
+      en.y += en.speed * dt;
+      en.phase += .025 * dt;
+
+      const sway = Math.sin(en.phase) * (en.type === 1 ? 22 : 9);
+      const enemyX = en.x + sway;
+
+      en.e.setAttribute(
+        "transform",
+        `translate(${enemyX},${en.y})`
+      );
+
+      let destroyed = false;
+
+      // PLAYER LASER HITS
+      for (let j = bulletList.length - 1; j >= 0; j--) {
+        const b = bulletList[j];
+
+        if (
+          Math.abs(b.x - enemyX) < 35 &&
+          Math.abs(b.y - en.y) < 32
+        ) {
+          b.e.remove();
+          bulletList.splice(j, 1);
+
+          en.hp--;
+
+          if (en.hp <= 0) {
+            score += en.type === 2 ? 30 : en.type === 1 ? 20 : 10;
+            $("score").textContent = score;
+
+            explode(enemyX, en.y, en.type === 2);
+            en.e.remove();
+            enemyList.splice(i, 1);
+            destroyed = true;
+          } else {
+            playSound(250, .08, "triangle", .04);
+          }
+
+          break;
+        }
+      }
+
+      if (destroyed) continue;
+
+      // ENEMY HITS PLAYER
+      if (
+        Math.abs(px - enemyX) < 34 &&
+        Math.abs(py - en.y) < 35
+      ) {
+        explode(enemyX, en.y);
+        en.e.remove();
+        enemyList.splice(i, 1);
+
+        lives--;
+        $("lives").textContent = lives;
+
+        if (lives <= 0) {
+          endGame();
+          break;
+        }
+
+        continue;
+      }
+
+      if (en.y > 640) {
+        en.e.remove();
+        enemyList.splice(i, 1);
+      }
+    }
+
+    if (state === "playing") {
+      updateAsteroids(dt);
+      updateEffects(dt);
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+
+// INITIAL POSITION AND START
+
+movePlayer(200, 490);
+
+$("intro").setAttribute("display", "inline");
+$("menu").setAttribute("display", "none");
+
+requestAnimationFrame(gameLoop);
+
+</script>
+</body>
+</html>
