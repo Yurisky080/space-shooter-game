@@ -29,12 +29,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Accept Android SDK licences
-        run: yes | sdkmanager --licenses || true
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
+      - name: Accept licences and install SDK
+        shell: bash
         run: |
-          sdkmanager --install \
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-37" \
             "build-tools;37.0.0"
@@ -59,3 +66,4 @@ jobs:
         with:
           name: Space-Shooter-APK
           path: android/app/build/outputs/apk/debug/*.apk
+          
